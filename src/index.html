@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:;" />
+  <title>Matrix Terminal</title>
+  <link rel="stylesheet" href="../node_modules/@xterm/xterm/css/xterm.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="rain"></canvas>
+  <div id="scanlines"></div>
+  <div id="vignette"></div>
+
+  <div id="chrome">
+    <div id="titlebar">
+      <div id="brand">
+        <span class="glyph">▚</span><span class="name">MATRIX TERMINAL</span>
+      </div>
+      <div id="tabs"></div>
+      <button id="new-tab" class="icon-btn" title="New tab (Ctrl+Shift+T)">+</button>
+      <div id="shell-picker">
+        <button id="shell-btn" class="icon-btn" title="Choose shell">⌄</button>
+        <ul id="shell-menu" hidden></ul>
+      </div>
+      <div id="drag-space"></div>
+      <div id="window-controls">
+        <button id="min-btn" class="win-btn" title="Minimize">&#xE921;</button>
+        <button id="max-btn" class="win-btn" title="Maximize">&#xE922;</button>
+        <button id="close-btn" class="win-btn close" title="Close">&#xE8BB;</button>
+      </div>
+    </div>
+
+    <div id="search-bar" hidden>
+      <input id="search-input" type="text" placeholder="find in terminal…" spellcheck="false" autocomplete="off" />
+      <button id="search-prev" class="icon-btn" title="Previous (Shift+Enter)">▲</button>
+      <button id="search-next" class="icon-btn" title="Next (Enter)">▼</button>
+      <button id="search-close" class="icon-btn" title="Close (Esc)">✕</button>
+    </div>
+
+    <div id="terminals"></div>
+
+    <div id="statusbar">
+      <span id="status-shell">—</span>
+      <span class="sep">│</span>
+      <span id="status-size">—</span>
+      <span class="sep">│</span>
+      <span id="status-hint">Ctrl+Shift+T new tab · Ctrl+Shift+C/V copy-paste · Ctrl+Shift+F find · Ctrl+Shift+R rain</span>
+    </div>
+  </div>
+
+  <div id="boot">
+    <pre id="boot-text"></pre>
+    <div id="boot-skip">press any key to skip</div>
+  </div>
+
+  <script src="../node_modules/@xterm/xterm/lib/xterm.js"></script>
+  <script src="../node_modules/@xterm/addon-fit/lib/addon-fit.js"></script>
+  <script src="../node_modules/@xterm/addon-search/lib/addon-search.js"></script>
+  <script src="../node_modules/@xterm/addon-web-links/lib/addon-web-links.js"></script>
+  <script src="rain.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>

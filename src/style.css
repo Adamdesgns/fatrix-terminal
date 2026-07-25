@@ -1,0 +1,434 @@
+/* ------------------------------------------------------------------ *
+ * Matrix Terminal — phosphor-green chrome over a live rain canvas.
+ * ------------------------------------------------------------------ */
+
+:root {
+  --green: #00ff41;
+  --green-dim: #00b32d;
+  --green-faint: rgba(0, 255, 65, 0.28);
+  --green-glow: rgba(0, 255, 65, 0.55);
+  --bg: #000500;
+  --chrome-bg: rgba(0, 12, 3, 0.72);
+  --font-mono: 'Cascadia Mono', 'Consolas', 'Courier New', monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--green);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  user-select: none;
+  cursor: default;
+}
+
+/* ---------------------------- backdrop ---------------------------- */
+
+#rain {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  opacity: 0.38;
+  transition: opacity 0.6s ease;
+}
+
+body.rain-off #rain {
+  opacity: 0;
+}
+
+body.screensaver #rain {
+  opacity: 1;
+}
+
+#scanlines {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.22) 0px,
+    rgba(0, 0, 0, 0.22) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  mix-blend-mode: multiply;
+}
+
+#vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 41;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 52%, rgba(0, 0, 0, 0.75) 100%);
+}
+
+/* ----------------------------- chrome ----------------------------- */
+
+#chrome {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  transition: opacity 0.7s ease;
+}
+
+body.screensaver #chrome {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#titlebar {
+  display: flex;
+  align-items: stretch;
+  height: 34px;
+  flex: 0 0 34px;
+  background: var(--chrome-bg);
+  border-bottom: 1px solid var(--green-faint);
+  -webkit-app-region: drag;
+}
+
+#brand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 12px;
+  letter-spacing: 2px;
+  font-size: 11px;
+  color: var(--green);
+  text-shadow: 0 0 6px var(--green-glow);
+  white-space: nowrap;
+}
+
+#brand .glyph {
+  font-size: 13px;
+  animation: pulse 2.6s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+#drag-space {
+  flex: 1 1 auto;
+  -webkit-app-region: drag;
+}
+
+/* ------------------------------ tabs ------------------------------ */
+
+#tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  max-width: 62%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-app-region: no-drag;
+  scrollbar-width: none;
+}
+
+#tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px 0 12px;
+  min-width: 110px;
+  max-width: 200px;
+  border: 1px solid transparent;
+  border-bottom: none;
+  background: transparent;
+  color: var(--green-dim);
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tab:hover {
+  color: var(--green);
+  background: rgba(0, 255, 65, 0.06);
+}
+
+.tab.active {
+  color: var(--green);
+  background: rgba(0, 255, 65, 0.12);
+  border-color: var(--green-faint);
+  text-shadow: 0 0 6px var(--green-glow);
+}
+
+.tab .tab-title {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tab .tab-close {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  line-height: 15px;
+  text-align: center;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: 12px;
+  opacity: 0.55;
+  cursor: pointer;
+}
+
+.tab .tab-close:hover {
+  opacity: 1;
+  background: rgba(255, 60, 60, 0.28);
+  color: #ff6b6b;
+}
+
+.tab.dead .tab-title {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+/* ---------------------------- buttons ----------------------------- */
+
+.icon-btn {
+  -webkit-app-region: no-drag;
+  min-width: 30px;
+  border: none;
+  background: transparent;
+  color: var(--green-dim);
+  font-family: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  color: var(--green);
+  background: rgba(0, 255, 65, 0.1);
+  text-shadow: 0 0 6px var(--green-glow);
+}
+
+#shell-picker {
+  position: relative;
+  display: flex;
+  -webkit-app-region: no-drag;
+}
+
+#shell-menu {
+  position: absolute;
+  top: 34px;
+  left: 0;
+  z-index: 60;
+  min-width: 180px;
+  list-style: none;
+  background: #001a06;
+  border: 1px solid var(--green-faint);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.8);
+}
+
+#shell-menu li {
+  padding: 7px 14px;
+  font-size: 12px;
+  color: var(--green-dim);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+#shell-menu li:hover {
+  background: rgba(0, 255, 65, 0.14);
+  color: var(--green);
+  text-shadow: 0 0 6px var(--green-glow);
+}
+
+#window-controls {
+  display: flex;
+  -webkit-app-region: no-drag;
+}
+
+.win-btn {
+  width: 44px;
+  border: none;
+  background: transparent;
+  color: var(--green-dim);
+  font-family: 'Segoe MDL2 Assets', var(--font-mono);
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.win-btn:hover {
+  background: rgba(0, 255, 65, 0.12);
+  color: var(--green);
+}
+
+.win-btn.close:hover {
+  background: #b3122b;
+  color: #fff;
+}
+
+/* --------------------------- search bar --------------------------- */
+
+#search-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 8px;
+  flex: 0 0 auto;
+  background: var(--chrome-bg);
+  border-bottom: 1px solid var(--green-faint);
+}
+
+#search-bar[hidden] {
+  display: none;
+}
+
+#search-input {
+  flex: 1 1 auto;
+  padding: 4px 8px;
+  background: rgba(0, 0, 0, 0.6);
+  border: 1px solid var(--green-faint);
+  color: var(--green);
+  font-family: inherit;
+  font-size: 12px;
+  outline: none;
+  user-select: text;
+}
+
+#search-input:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 8px rgba(0, 255, 65, 0.35);
+}
+
+/* --------------------------- terminals ---------------------------- */
+
+#terminals {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 6px 4px 2px 8px;
+}
+
+.term-pane {
+  position: absolute;
+  inset: 6px 4px 2px 8px;
+  display: none;
+}
+
+.term-pane.active {
+  display: block;
+}
+
+.xterm {
+  height: 100%;
+  user-select: text;
+}
+
+.xterm .xterm-viewport {
+  background: transparent !important;
+  scrollbar-width: thin;
+  scrollbar-color: var(--green-faint) transparent;
+}
+
+.xterm .xterm-viewport::-webkit-scrollbar {
+  width: 8px;
+}
+
+.xterm .xterm-viewport::-webkit-scrollbar-thumb {
+  background: var(--green-faint);
+}
+
+.xterm .xterm-screen {
+  text-shadow: 0 0 5px rgba(0, 255, 65, 0.4);
+}
+
+/* --------------------------- status bar --------------------------- */
+
+#statusbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 22px;
+  flex: 0 0 22px;
+  padding: 0 12px;
+  background: var(--chrome-bg);
+  border-top: 1px solid var(--green-faint);
+  font-size: 10px;
+  letter-spacing: 0.6px;
+  color: var(--green-dim);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+#statusbar .sep {
+  opacity: 0.4;
+}
+
+#status-hint {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ------------------------- boot sequence -------------------------- */
+
+#boot {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 12vw;
+  background: #000;
+  transition: opacity 0.8s ease;
+}
+
+#boot.done {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#boot-text {
+  font-family: var(--font-mono);
+  font-size: 17px;
+  line-height: 1.8;
+  color: var(--green);
+  text-shadow: 0 0 10px var(--green-glow);
+  white-space: pre-wrap;
+}
+
+#boot-text::after {
+  content: '▋';
+  animation: blink 1s step-end infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+#boot-skip {
+  position: absolute;
+  bottom: 28px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--green-dim);
+  opacity: 0.5;
+}
