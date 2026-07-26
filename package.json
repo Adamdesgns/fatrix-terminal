@@ -1,14 +1,15 @@
 {
   "name": "fatrix-terminal",
   "productName": "Fatrix Terminal",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A fully functioning Windows terminal that launches in Fatrix style. (Fake Matrix. Legally distinct. Still green.)",
   "main": "main.js",
   "author": "Adamdesgns",
   "license": "MIT",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win",
+    "icon": "node scripts/build-icon.mjs",
+    "dist": "npm run icon && electron-builder --win",
     "pack": "electron-builder --win --dir"
   },
   "dependencies": {
@@ -20,7 +21,9 @@
   },
   "devDependencies": {
     "electron": "43.2.0",
-    "electron-builder": "26.15.3"
+    "electron-builder": "26.15.3",
+    "png-to-ico": "^3.0.2",
+    "sharp": "^0.35.3"
   },
   "build": {
     "appId": "com.adamdesgns.fatrixterminal",
@@ -32,14 +35,19 @@
       "node_modules/**/*"
     ],
     "win": {
+      "icon": "build/icon.ico",
       "target": [
         {
           "target": "nsis",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         },
         {
           "target": "portable",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         }
       ]
     },
