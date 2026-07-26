@@ -1,8 +1,8 @@
 {
-  "name": "matrix-terminal",
-  "productName": "Matrix Terminal",
+  "name": "fatrix-terminal",
+  "productName": "Fatrix Terminal",
   "version": "1.0.0",
-  "description": "A fully functioning Windows terminal that launches in Matrix style.",
+  "description": "A fully functioning Windows terminal that launches in Fatrix style. (Fake Matrix. Legally distinct. Still green.)",
   "main": "main.js",
   "author": "Adamdesgns",
   "license": "MIT",
@@ -23,8 +23,8 @@
     "electron-builder": "26.15.3"
   },
   "build": {
-    "appId": "com.adamdesgns.matrixterminal",
-    "productName": "Matrix Terminal",
+    "appId": "com.adamdesgns.fatrixterminal",
+    "productName": "Fatrix Terminal",
     "files": [
       "main.js",
       "preload.js",
@@ -46,7 +46,7 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "shortcutName": "Matrix Terminal"
+      "shortcutName": "Fatrix Terminal"
     }
   }
 }

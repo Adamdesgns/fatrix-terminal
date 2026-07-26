@@ -1,13 +1,14 @@
 /* ------------------------------------------------------------------ *
- * Matrix rain. Draws behind the terminal at low opacity, and takes the
- * whole screen when the app goes idle (see renderer.js screensaver).
+ * Fatrix rain — falling glyph columns. Draws behind the terminal at low
+ * opacity, and takes the whole screen when the app goes idle (see the
+ * screensaver in renderer.js).
  * ------------------------------------------------------------------ */
 
 (function () {
   'use strict';
 
-  // Half-width katakana is what the film actually used, plus digits and a
-  // handful of latin so the columns don't read as pure noise.
+  // Half-width katakana, digits and a handful of latin, so the columns read
+  // as glyphs rather than pure noise.
   const GLYPHS =
     'ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ0123456789:・."=*+-<>¦｜╌ﾘﾂ';
 
@@ -111,7 +112,7 @@
     }
   }
 
-  window.MatrixRain = {
+  window.FatrixRain = {
     start() {
       if (running) return;
       running = true;

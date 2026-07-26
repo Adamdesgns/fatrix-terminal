@@ -2,7 +2,7 @@
 
 const { contextBridge, ipcRenderer } = require('electron');
 
-contextBridge.exposeInMainWorld('matrix', {
+contextBridge.exposeInMainWorld('fatrix', {
   listShells: () => ipcRenderer.invoke('shells:list'),
 
   spawn: (opts) => ipcRenderer.invoke('pty:spawn', opts),

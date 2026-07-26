@@ -90,7 +90,7 @@ function createWindow() {
     show: false,
     frame: false,
     backgroundColor: '#000000',
-    title: 'Matrix Terminal',
+    title: 'Fatrix Terminal',
     icon: path.join(__dirname, 'src', 'icon.png'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -104,8 +104,8 @@ function createWindow() {
   win.loadFile(path.join(__dirname, 'src', 'index.html'));
   win.once('ready-to-show', () => win.show());
 
-  // Run with MATRIX_DEBUG=1 to surface renderer errors on stdout.
-  if (process.env.MATRIX_DEBUG) {
+  // Run with FATRIX_DEBUG=1 to surface renderer errors on stdout.
+  if (process.env.FATRIX_DEBUG) {
     win.webContents.on('console-message', (_e, level, message, line, sourceId) => {
       console.log(`[renderer:${level}] ${message} (${sourceId}:${line})`);
     });
@@ -121,7 +121,7 @@ function createWindow() {
     win.webContents.on('did-finish-load', () => {
       setTimeout(() => {
         const first = sessions.values().next().value;
-        if (first) first.write('echo MATRIX_PROBE_OK\r');
+        if (first) first.write('echo FATRIX_PROBE_OK\r');
       }, 7000);
       setTimeout(async () => {
         try {
@@ -166,7 +166,7 @@ ipcMain.handle('pty:spawn', (_event, opts = {}) => {
     cols: Math.max(20, opts.cols || 80),
     rows: Math.max(5, opts.rows || 24),
     cwd: opts.cwd || os.homedir(),
-    env: { ...process.env, TERM_PROGRAM: 'MatrixTerminal' },
+    env: { ...process.env, TERM_PROGRAM: 'FatrixTerminal' },
     useConpty: true
   });
 

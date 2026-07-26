@@ -1,5 +1,5 @@
 /* ------------------------------------------------------------------ *
- * Matrix Terminal renderer: tabs, xterm wiring, shortcuts, screensaver.
+ * Fatrix Terminal renderer: tabs, xterm wiring, shortcuts, screensaver.
  * ------------------------------------------------------------------ */
 
 (function () {
@@ -39,7 +39,7 @@
   let screensaverOn = false;
   let bytesIn = 0;
 
-  // Health probe — used by `MATRIX_DEBUG=1` and handy from devtools.
+  // Health probe — used by `FATRIX_DEBUG=1` and handy from devtools.
   window.__diag = () => {
     const entry = tabs.get(activeId);
     const buf = entry && entry.term.buffer.active;
@@ -100,7 +100,7 @@
     const rows = 24;
     let info;
     try {
-      info = await window.matrix.spawn({ shellId: shellId || defaultShellId, cols, rows });
+      info = await window.fatrix.spawn({ shellId: shellId || defaultShellId, cols, rows });
     } catch (err) {
       console.error('spawn failed', err);
       return null;
@@ -133,9 +133,9 @@
     term.open(pane);
 
     // Terminal -> shell
-    term.onData((data) => window.matrix.write(info.id, data));
+    term.onData((data) => window.fatrix.write(info.id, data));
     term.onResize(({ cols: c, rows: r }) => {
-      window.matrix.resize(info.id, c, r);
+      window.fatrix.resize(info.id, c, r);
       if (info.id === activeId) el.statusSize.textContent = `${c}×${r}`;
     });
     term.onTitleChange((title) => {
@@ -227,14 +227,14 @@
   function closeTab(id) {
     const entry = tabs.get(id);
     if (!entry) return;
-    if (entry.alive) window.matrix.kill(id);
+    if (entry.alive) window.fatrix.kill(id);
     entry.term.dispose();
     entry.pane.remove();
     entry.tabEl.remove();
     tabs.delete(id);
 
     if (tabs.size === 0) {
-      window.matrix.close();
+      window.fatrix.close();
       return;
     }
     if (activeId === id) {
@@ -327,15 +327,15 @@
     if (!entry) return false;
     const sel = entry.term.getSelection();
     if (!sel) return false;
-    window.matrix.copy(sel);
+    window.fatrix.copy(sel);
     return true;
   }
 
   async function pasteClipboard() {
     const entry = tabs.get(activeId);
     if (!entry) return;
-    const text = await window.matrix.paste();
-    if (text) window.matrix.write(entry.id, text);
+    const text = await window.fatrix.paste();
+    if (text) window.fatrix.write(entry.id, text);
   }
 
   // Right-click behaves like a classic console: copy if there's a selection,
@@ -357,14 +357,14 @@
     if (screensaverOn) return;
     screensaverOn = true;
     document.body.classList.add('screensaver');
-    window.MatrixRain.setBoost(true);
+    window.FatrixRain.setBoost(true);
   }
 
   function exitScreensaver() {
     if (!screensaverOn) return;
     screensaverOn = false;
     document.body.classList.remove('screensaver');
-    window.MatrixRain.setBoost(false);
+    window.FatrixRain.setBoost(false);
     const entry = tabs.get(activeId);
     if (entry) entry.term.focus();
   }
@@ -473,17 +473,17 @@
 
   /* ------------------------ window controls ------------------------ */
 
-  document.getElementById('min-btn').addEventListener('click', () => window.matrix.minimize());
-  el.maxBtn.addEventListener('click', () => window.matrix.maximize());
-  document.getElementById('close-btn').addEventListener('click', () => window.matrix.close());
-  window.matrix.onMaximized((isMax) => {
+  document.getElementById('min-btn').addEventListener('click', () => window.fatrix.minimize());
+  el.maxBtn.addEventListener('click', () => window.fatrix.maximize());
+  document.getElementById('close-btn').addEventListener('click', () => window.fatrix.close());
+  window.fatrix.onMaximized((isMax) => {
     // Segoe MDL2: E922 = maximize, E923 = restore.
     el.maxBtn.innerHTML = isMax ? '&#xE923;' : '&#xE922;';
   });
 
   /* --------------------------- pty events -------------------------- */
 
-  window.matrix.onData(({ id, data }) => {
+  window.fatrix.onData(({ id, data }) => {
     const entry = tabs.get(id);
     if (!entry) return;
     bytesIn += data.length;
@@ -494,7 +494,7 @@
     if (screensaverOn) exitScreensaver();
   });
 
-  window.matrix.onExit(({ id }) => {
+  window.fatrix.onExit(({ id }) => {
     const entry = tabs.get(id);
     if (!entry) return;
     entry.alive = false;
@@ -503,12 +503,14 @@
 
   /* ------------------------- boot sequence ------------------------- */
 
+  // Deliberately not quoting the film. Original lines only — this thing gets
+  // given away, and dialogue is the part that's actually copyrightable.
   const BOOT_LINES = [
-    'Wake up, Neo...',
-    'The Matrix has you...',
-    'Follow the white rabbit.',
+    'FATRIX TERMINAL 1.0.0',
+    'Loading legally distinct green rain...',
+    'Reality check: your shell is real.',
     '',
-    'Knock, knock.'
+    'Everything else is just CSS.'
   ];
 
   function sleep(ms) {
@@ -551,8 +553,8 @@
   /* ----------------------------- start ----------------------------- */
 
   async function start() {
-    window.MatrixRain.start();
-    shells = await window.matrix.listShells();
+    window.FatrixRain.start();
+    shells = await window.fatrix.listShells();
     defaultShellId = shells.length ? shells[0].id : null;
     buildShellMenu();
     await newTab();
