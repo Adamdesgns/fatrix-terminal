@@ -2,7 +2,7 @@
 
 A fully functioning Windows terminal that launches in Fatrix style.
 
-*Fatrix, as in Fake Matrix. Legally distinct. Still green.*
+*Fatrix, as in fake. Legally distinct. Still green.*
 
 Not a simulation — it runs a real shell through a real pty, so `git`, `npm`,
 tab-completion, `Ctrl+C`, arrow-key history and ANSI colour all behave exactly

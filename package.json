@@ -2,7 +2,7 @@
   "name": "fatrix-terminal",
   "productName": "Fatrix Terminal",
   "version": "1.0.1",
-  "description": "A fully functioning Windows terminal that launches in Fatrix style. (Fake Matrix. Legally distinct. Still green.)",
+  "description": "A fully functioning Windows terminal that launches in Fatrix style. Legally distinct. Still green.",
   "main": "main.js",
   "author": "Adamdesgns",
   "license": "MIT",
